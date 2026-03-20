@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Action Words!</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream:  #FFFBF0;
+  --red:    #FF5C5C;
+  --blue:   #4B9EFF;
+  --green:  #5DBE6E;
+  --yellow: #FFD534;
+  --purple: #B57BFF;
+  --pink:   #FF7BBB;
+  --teal:   #3EC9B6;
+  --orange: #FF9B3E;
+  --font: 'Baloo 2', cursive, sans-serif;
+}
+
+html, body {
+  font-family: var(--font);
+  background: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Polka dots */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image: radial-gradient(circle, #FFD53430 2.5px, transparent 2.5px);
+  background-size: 34px 34px;
+  pointer-events: none;
+}
+
+#app {
+  position: relative; z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── HEADER ── */
+.hdr { text-align: center; margin-bottom: 16px; }
+
+.title {
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  font-weight: 800;
+  color: var(--red);
+  text-shadow: 3px 3px 0 var(--yellow);
+  line-height: 1.05;
+  letter-spacing: .5px;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 3vw, 1.15rem);
+  font-weight: 700;
+  color: #AAA;
+  margin-top: 2px;
+}
+
+/* ── STARS ── */
+.stars-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.star {
+  font-size: 2rem;
+  opacity: .18;
+  transition: opacity .3s, transform .4s cubic-bezier(.34,1.56,.64,1);
+  line-height: 1;
+}
+.star.lit { opacity: 1; transform: scale(1.25); }
+
+/* ── INSTRUCTION ── */
+.instruction {
+  font-size: clamp(1rem, 3.5vw, 1.15rem);
+  font-weight: 700;
+  color: #BBB;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.instruction b { color: var(--blue); font-weight: 800; }
+
+/* ── TARGET WORDS ── */
+.targets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.target {
+  background: white;
+  border: 4px dashed #DDD;
+  border-radius: 22px;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px;
+  transition: all .2s ease;
+  cursor: default;
+}
+
+.target-word {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-weight: 800;
+  color: #444;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.target.hover-on {
+  border-color: var(--blue);
+  border-style: solid;
+  background: #EAF4FF;
+  transform: scale(1.04);
+  box-shadow: 0 0 0 4px #4B9EFF28;
+}
+
+.target.flash-ok {
+  border-color: var(--green);
+  border-style: solid;
+  background: #EAFFF0;
+  animation: popOk .45s cubic-bezier(.34,1.56,.64,1);
+}
+
+.target.flash-no {
+  border-color: var(--red);
+  border-style: solid;
+  background: #FFF0F0;
+  animation: shakeNo .4s ease;
+}
+
+.target.done {
+  border-color: var(--green);
+  border-style: solid;
+  background: #EAFFF0;
+  cursor: default;
+}
+
+.done-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.done-emoji { font-size: 2rem; }
+.done-word {
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+  font-weight: 800;
+  color: var(--green);
+}
+
+@keyframes popOk {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.12); }
+  75%  { transform: scale(.96); }
+  100% { transform: scale(1); }
+}
+@keyframes shakeNo {
+  0%,100% { transform: translateX(0); }
+  18%     { transform: translateX(-10px); }
+  36%     { transform: translateX(10px); }
+  54%     { transform: translateX(-7px); }
+  72%     { transform: translateX(7px); }
+}
+
+/* ── DRAG-ME LABEL ── */
+.drag-label {
+  font-size: .9rem;
+  font-weight: 700;
+  color: #CCC;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  align-self: flex-start;
+}
+
+/* ── IMAGE CARDS ── */
+.cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.img-card {
+  background: white;
+  border: 3px solid #EBEBEB;
+  border-radius: 20px;
+  padding: 8px 6px 10px;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.img-card:hover:not(.gone) {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.14);
+  border-color: var(--blue);
+}
+
+.img-card.lifting { opacity: .28; }
+.img-card.gone    { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+
+/* The scene box inside the card */
+.scene-box {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 13px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scene-box svg.deco {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.scene-emoji {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2.4rem, 9vw, 3.2rem);
+  line-height: 1;
+  margin-top: 4px;
+}
+
+/* ── DRAG GHOST ── */
+#ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display: none;
+  background: white;
+  border: 3px solid var(--blue);
+  border-radius: 20px;
+  padding: 8px 6px 10px;
+  box-shadow: 0 16px 36px rgba(75,158,255,.38);
+  transform: rotate(5deg) scale(1.08);
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── CELEBRATION ── */
+#win {
+  position: fixed; inset: 0; z-index: 300;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,251,240,.94);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  padding: 28px;
+}
+#win.show {
+  display: flex;
+  animation: winIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes winIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+
+.win-emoji {
+  font-size: 5.5rem;
+  animation: winBounce 1.4s ease-in-out infinite;
+  margin-bottom: 12px;
+}
+@keyframes winBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+
+.win-title {
+  font-size: clamp(2.4rem, 8vw, 3.8rem);
+  font-weight: 800;
+  color: var(--red);
+  text-shadow: 3px 3px 0 var(--yellow);
+  margin-bottom: 8px;
+}
+
+.win-sub {
+  font-size: clamp(1rem, 3.5vw, 1.2rem);
+  font-weight: 700;
+  color: #999;
+  margin-bottom: 28px;
+  max-width: 320px;
+}
+
+.btn-next {
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  background: linear-gradient(135deg, var(--red), var(--pink));
+  color: white;
+  border: none;
+  border-radius: 60px;
+  padding: 16px 48px;
+  cursor: pointer;
+  box-shadow: 0 7px 0 #CC3C3C;
+  letter-spacing: .3px;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn-next:hover  { transform: translateY(-2px); box-shadow: 0 9px 0 #CC3C3C; }
+.btn-next:active { transform: translateY(4px);  box-shadow: 0 3px 0 #CC3C3C; }
+
+/* ── FLOATERS ── */
+.floater {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9100;
+  font-size: 1.6rem;
+  animation: floatUp 1s ease-out forwards;
+}
+@keyframes floatUp {
+  0%   { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translateY(-90px) scale(1.5) rotate(20deg); }
+}
+
+/* ── CONFETTI ── */
+.confetti {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9200;
+  border-radius: 2px;
+  animation: cfDown 1.3s ease-in forwards;
+}
+@keyframes cfDown {
+  0%   { opacity:1; transform: translateY(-10px) rotate(0deg); }
+  100% { opacity:0; transform: translateY(100vh) rotate(600deg); }
+}
+
+@media(max-width:480px){
+  .cards-row { gap: 7px; }
+  .img-card  { padding: 6px 4px 8px; border-radius:16px; }
+  .targets   { gap: 8px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="title">Action Words! 🌟</div>
+    <div class="subtitle" id="round-label">Round 1 of 2</div>
+  </div>
+
+  <div class="stars-row" id="stars-row"></div>
+
+  <div class="instruction">
+    Drag the <b>picture</b> to its matching <b>word</b>!
+  </div>
+
+  <div class="targets" id="targets"></div>
+
+  <div class="drag-label">↑ drag these up ↑</div>
+  <div class="cards-row" id="cards-row"></div>
+</div>
+
+<div id="ghost"></div>
+
+<div id="win">
+  <div class="win-emoji" id="win-emoji">🎉</div>
+  <div class="win-title" id="win-title">Amazing!</div>
+  <div class="win-sub"   id="win-sub">You got them all!</div>
+  <button class="btn-next" id="btn-next">Next Round →</button>
+</div>
+
+<script>
+/* ── DATA ─────────────────────────────────────────── */
+const ROUNDS = [
+  [
+    { id:0, word:'running',  emoji:'🏃', bg:'#E6F4FF',
+      deco:`<ellipse cx="55" cy="90" rx="30" ry="5" fill="#5DBE6E" opacity=".35"/>
+            <circle cx="80" cy="14" r="9" fill="#FFD534" opacity=".7"/>
+            <line x1="6"  y1="44" x2="19" y2="44" stroke="#CCC" stroke-width="3"   stroke-linecap="round"/>
+            <line x1="4"  y1="55" x2="17" y2="55" stroke="#CCC" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="7"  y1="34" x2="20" y2="34" stroke="#CCC" stroke-width="2"   stroke-linecap="round"/>` },
+    { id:1, word:'eating',   emoji:'🍜', bg:'#FFFBE6',
+      deco:`<rect x="14" y="83" width="72" height="8" rx="4" fill="#D4A76A" opacity=".45"/>
+            <path d="M37 26 Q40 17 37 9" fill="none" stroke="#DDD" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M50 24 Q53 15 50 7" fill="none" stroke="#DDD" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M63 26 Q66 17 63 9" fill="none" stroke="#DDD" stroke-width="2.2" stroke-linecap="round"/>` },
+    { id:2, word:'sleeping', emoji:'😴', bg:'#EDECFF',
+      deco:`<circle cx="16" cy="18" r="3"  fill="#FFD534" opacity=".55"/>
+            <circle cx="28" cy="10" r="2"  fill="#FFD534" opacity=".45"/>
+            <circle cx="10" cy="32" r="2"  fill="#FFD534" opacity=".4"/>
+            <text x="64" y="32" font-size="13" fill="#9B9BDD" font-family="sans-serif" font-weight="800">z</text>
+            <text x="73" y="22" font-size="10" fill="#9B9BDD" font-family="sans-serif" font-weight="800">z</text>
+            <text x="80" y="14" font-size="8"  fill="#9B9BDD" font-family="sans-serif" font-weight="800">z</text>` },
+    { id:3, word:'jumping',  emoji:'🐸', bg:'#EAFFF0',
+      deco:`<ellipse cx="50" cy="93" rx="24" ry="4" fill="#5DBE6E" opacity=".25"/>
+            <text x="74" y="26" font-size="15">✨</text>
+            <text x="10" y="34" font-size="13">✨</text>
+            <text x="68" y="72" font-size="11">✨</text>` },
+  ],
+  [
+    { id:4, word:'swimming', emoji:'🐠', bg:'#E0F5FF',
+      deco:`<path d="M0 72 Q25 60 50 72 Q75 84 100 72 L100 100 L0 100Z" fill="#4B9EFF" opacity=".22"/>
+            <path d="M0 80 Q25 68 50 80 Q75 92 100 80" fill="none" stroke="#4B9EFF" stroke-width="2" opacity=".4"/>
+            <text x="14" y="52" font-size="13">🫧</text>
+            <text x="68" y="44" font-size="11">🫧</text>` },
+    { id:5, word:'reading',  emoji:'📚', bg:'#FFF7ED',
+      deco:`<ellipse cx="50" cy="93" rx="30" ry="5" fill="#D4A76A" opacity=".3"/>
+            <rect x="70" y="52" width="5" height="24" rx="2" fill="#FFD534" opacity=".55"/>
+            <ellipse cx="72" cy="49" rx="7" ry="7" fill="#FFD534" opacity=".6"/>
+            <text x="12" y="28" font-size="12">📖</text>` },
+    { id:6, word:'singing',  emoji:'🎤', bg:'#FEF0FF',
+      deco:`<text x="10" y="34" font-size="15">🎵</text>
+            <text x="70" y="26" font-size="13">🎶</text>
+            <text x="74" y="56" font-size="11">🎵</text>
+            <text x="8"  y="62" font-size="10">🎶</text>` },
+    { id:7, word:'dancing',  emoji:'💃', bg:'#FFF0F6',
+      deco:`<text x="8"  y="30" font-size="14">✨</text>
+            <text x="70" y="28" font-size="15">🎵</text>
+            <text x="72" y="58" font-size="12">✨</text>
+            <text x="6"  y="62" font-size="11">🎶</text>` },
+  ]
+];
+
+const WIN_EMOJIS  = ['🎉','🌟','🏆','🎊','⭐'];
+const WIN_TITLES  = ['Amazing!','Fantastic!','You did it!','Super Star!','Brilliant!'];
+const CF_COLORS   = ['#FF5C5C','#4B9EFF','#5DBE6E','#FFD534','#B57BFF','#FF7BBB','#FF9B3E','#3EC9B6'];
+
+/* ── STATE ─────────────────────────────────────────── */
+let round   = 0;
+let items   = [];
+let solved  = 0;
+let starIdx = 0;
+let dragging = null;
+let dragOffX = 0, dragOffY = 0;
+let ghostW   = 0, ghostH  = 0;
+let busy     = false;
+
+const ghost = document.getElementById('ghost');
+
+/* ── BUILD ROUND ─────────────────────────────────────── */
+function startRound() {
+  solved = 0; starIdx = 0; busy = false;
+  items = ROUNDS[round];
+  document.getElementById('round-label').textContent =
+    `Round ${round + 1} of ${ROUNDS.length}`;
+  document.getElementById('win').classList.remove('show');
+  buildStars();
+  buildTargets();
+  buildCards();
+}
+
+function buildStars() {
+  const el = document.getElementById('stars-row');
+  el.innerHTML = items.map((_,i) =>
+    `<div class="star" id="st${i}">⭐</div>`
+  ).join('');
+}
+
+function buildTargets() {
+  const el = document.getElementById('targets');
+  el.innerHTML = '';
+  items.forEach(item => {
+    const t = document.createElement('div');
+    t.className = 'target';
+    t.dataset.id = item.id;
+    t.innerHTML = `<div class="target-word">${item.word}</div>`;
+    el.appendChild(t);
+  });
+}
+
+function buildCards() {
+  const row = document.getElementById('cards-row');
+  row.innerHTML = '';
+  shuffle([...items]).forEach(item => {
+    const c = document.createElement('div');
+    c.className = 'img-card';
+    c.dataset.id = item.id;
+    c.innerHTML = cardHTML(item);
+    attachDrag(c);
+    row.appendChild(c);
+  });
+}
+
+function cardHTML(item) {
+  return `<div class="scene-box" style="background:${item.bg}">
+    <svg class="deco" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${item.deco}</svg>
+    <div class="scene-emoji">${item.emoji}</div>
+  </div>`;
+}
+
+/* ── DRAG ───────────────────────────────────────────── */
+function attachDrag(card) {
+  card.addEventListener('mousedown', e => {
+    e.preventDefault();
+    beginDrag(card, e.clientX, e.clientY);
+  });
+  card.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    beginDrag(card, t.clientX, t.clientY);
+  }, { passive: false });
+}
+
+function beginDrag(card, cx, cy) {
+  if (busy || card.classList.contains('gone')) return;
+  dragging = card;
+  card.classList.add('lifting');
+
+  const r  = card.getBoundingClientRect();
+  ghostW   = r.width;
+  ghostH   = r.height;
+  dragOffX = cx - r.left;
+  dragOffY = cy - r.top;
+
+  ghost.innerHTML = card.innerHTML;
+  ghost.style.width   = ghostW + 'px';
+  ghost.style.height  = ghostH + 'px';
+  ghost.style.display = 'flex';
+  placeGhost(cx, cy);
+}
+
+function placeGhost(cx, cy) {
+  ghost.style.left = (cx - dragOffX) + 'px';
+  ghost.style.top  = (cy - dragOffY) + 'px';
+}
+
+document.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  placeGhost(e.clientX, e.clientY);
+  highlightTarget(e.clientX, e.clientY);
+});
+document.addEventListener('mouseup', e => {
+  if (!dragging) return;
+  drop(e.clientX, e.clientY);
+});
+document.addEventListener('touchmove', e => {
+  if (!dragging) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  placeGhost(t.clientX, t.clientY);
+  highlightTarget(t.clientX, t.clientY);
+}, { passive: false });
+document.addEventListener('touchend', e => {
+  if (!dragging) return;
+  const t = e.changedTouches[0];
+  drop(t.clientX, t.clientY);
+}, { passive: false });
+
+function highlightTarget(cx, cy) {
+  clearHighlights();
+  ghost.style.display = 'none';
+  const el = document.elementFromPoint(cx, cy);
+  ghost.style.display = 'flex';
+  const t = el && el.closest('.target');
+  if (t && !t.classList.contains('done')) t.classList.add('hover-on');
+}
+
+function clearHighlights() {
+  document.querySelectorAll('.target.hover-on').forEach(t => t.classList.remove('hover-on'));
+}
+
+function drop(cx, cy) {
+  if (!dragging) return;
+
+  ghost.style.display = 'none';
+  const el = document.elementFromPoint(cx, cy);
+  ghost.style.display = 'none';
+  clearHighlights();
+
+  const target   = el && el.closest('.target');
+  const cardId   = parseInt(dragging.dataset.id);
+  const card     = dragging;
+  dragging       = null;
+  card.classList.remove('lifting');
+
+  if (!target || target.classList.contains('done')) return;
+
+  const targetId = parseInt(target.dataset.id);
+
+  if (cardId === targetId) {
+    onCorrect(card, target);
+  } else {
+    onWrong(card, target);
+  }
+}
+
+/* ── MATCH RESULTS ──────────────────────────────────── */
+function onCorrect(card, target) {
+  busy = true;
+  const item = items.find(i => i.id === parseInt(card.dataset.id));
+
+  target.classList.add('flash-ok');
+  if (navigator.vibrate) navigator.vibrate(55);
+  spawnFloaters(target, ['⭐','✨','🌟'], 5);
+
+  setTimeout(() => {
+    target.classList.remove('flash-ok');
+    target.classList.add('done');
+    target.innerHTML = `
+      <div class="done-inner">
+        <span class="done-emoji">${item.emoji}</span>
+        <span class="done-word">${item.word}</span>
+      </div>`;
+
+    card.classList.add('gone');
+
+    // Light up a star
+    const s = document.getElementById(`st${starIdx++}`);
+    if (s) s.classList.add('lit');
+
+    solved++;
+    busy = false;
+    if (solved === items.length) setTimeout(showWin, 600);
+  }, 480);
+}
+
+function onWrong(card, target) {
+  target.classList.add('flash-no');
+  if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  setTimeout(() => target.classList.remove('flash-no'), 460);
+}
+
+/* ── WIN SCREEN ─────────────────────────────────────── */
+function showWin() {
+  const last = round >= ROUNDS.length - 1;
+  document.getElementById('win-emoji').textContent = WIN_EMOJIS[rand(WIN_EMOJIS.length)];
+  document.getElementById('win-title').textContent = WIN_TITLES[rand(WIN_TITLES.length)];
+  document.getElementById('win-sub').textContent   = last
+    ? 'You finished all the action words! 🎓'
+    : `Round ${round + 1} done — keep going!`;
+  document.getElementById('btn-next').textContent  = last ? 'Play Again! 🔄' : 'Next Round →';
+  document.getElementById('win').classList.add('show');
+  launchConfetti();
+}
+
+document.getElementById('btn-next').addEventListener('click', () => {
+  const last = round >= ROUNDS.length - 1;
+  round = last ? 0 : round + 1;
+  startRound();
+});
+
+/* ── HELPERS ─────────────────────────────────────────── */
+function shuffle(a) { return a.sort(() => Math.random() - .5); }
+function rand(n)    { return Math.floor(Math.random() * n); }
+
+function spawnFloaters(el, symbols, count) {
+  const r  = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top  + r.height / 2;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const f = document.createElement('div');
+      f.className = 'floater';
+      f.textContent = symbols[rand(symbols.length)];
+      f.style.left = (cx + (Math.random() - .5) * 90) + 'px';
+      f.style.top  = cy + 'px';
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 1100);
+    }, i * 75);
+  }
+}
+
+function launchConfetti() {
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      const sz = 8 + Math.random() * 9;
+      c.style.cssText = `
+        left:${Math.random()*100}vw; top:-12px;
+        width:${sz}px; height:${sz}px;
+        background:${CF_COLORS[rand(CF_COLORS.length)]};
+        animation-duration:${.8 + Math.random() * 1.1}s;
+        animation-delay:${Math.random() * .6}s;
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2400);
+    }, i * 18);
+  }
+}
+
+/* ── GO ─────────────────────────────────────────────── */
+startRound();
+</script>
+</body>
+</html>
